@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <!--
+    If you are serving your web app in a path other than the root, change the
+    href value below to reflect the base path you are serving from.
+
+    The path provided below has to start and end with a slash "/" in order for
+    it to work correctly.
+
+    For more details:
+    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
+
+    This is a placeholder for base href that will be replaced by the value of
+    the `--base-href` argument provided to `flutter build`.
+  -->
+  <base href="/kettlebell/">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="Kettlebell-Training">
+
+  <!--
+    Uncomment the tag below to lay the app out underneath the parts of the
+    screen that the device obstructs, such as a display cutout, the rounded
+    corners of the screen, or a home indicator.
+
+    Without it, the browser keeps the app clear of them, and `SafeArea` and
+    `MediaQuery.paddingOf` report no padding. With it, the app covers the whole
+    screen, and it is up to the app to keep its own content out of the way,
+    which is what `SafeArea` is for.
+  -->
+  <!-- <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"> -->
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Kettlebell">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/png" href="favicon.png"/>
+
+  <title>Kettlebell</title>
+  <meta name="theme-color" content="#22272A">
+  <meta name="robots" content="noindex,nofollow">
+  <style>body{background:#22272A}</style>
+  <link rel="manifest" href="manifest.json">
+</head>
+<body>
+  <!--
+    You can customize the "flutter_bootstrap.js" script.
+    This is useful to provide a custom configuration to the Flutter loader
+    or to give the user feedback during the initialization process.
+
+    For more details:
+    * https://docs.flutter.dev/platform-integration/web/initialization
+  -->
+  <script>
+    // Flutter puts a layer over each clip that swallows taps and scrolling. No embedded element of
+    // this app needs touch itself, so the layer lets everything through to the app.
+    new MutationObserver((_, observer) => {
+      const root = document.querySelector('flt-glass-pane')?.shadowRoot;
+      if (!root) return;
+      observer.disconnect();
+      const style = document.createElement('style');
+      style.textContent = 'flt-platform-view-slot { pointer-events: none !important; }';
+      root.append(style);
+    }).observe(document.body, { childList: true, subtree: true });
+  </script>
+  <script>
+    // Offline use. Browsers allow it only over HTTPS and on localhost; elsewhere the app runs without it.
+    if ('serviceWorker' in navigator) {
+      const workers = navigator.serviceWorker;
+      workers.getRegistration().then((known) => {
+        // A version that arrived last time is used now, before anything has started.
+        if (known?.waiting && workers.controller) {
+          // The change can be late. Once the app is in use it must not reload; the next start will do.
+          let inUse = false;
+          for (const touch of ['pointerdown', 'keydown']) {
+            addEventListener(touch, () => { inUse = true; }, { once: true, capture: true });
+          }
+          workers.addEventListener('controllerchange', () => {
+            if (!inUse && performance.now() < 5000) location.reload();
+          }, { once: true });
+          known.waiting.postMessage('use new version');
+        }
+        return workers.register('offline.js');
+      }).catch((error) => console.warn('Offline use is not available:', error));
+    }
+  </script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>
